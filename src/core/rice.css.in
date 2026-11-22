@@ -1,0 +1,536 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* rice-gtk3: the GTK 3 stylesheet template. Colors are @define-color names; the shape
+ * numbers are TOKEN placeholders in braces filled in by rice-gtk3-css. Selectors follow GTK 3.24 CSS nodes.
+ * GTK 3 has no :focus-visible, no border-spacing and no :has(): the focus ring is drawn by the widget
+ * only on keyboard focus, gaps are margins, and joined groups share a seam through the sibling combinators. */
+
+/* Base ------------------------------------------------------------------------- */
+* {
+  -gtk-outline-radius: {R_FOCUS};
+  outline-style: none;
+  outline-width: 0;
+  box-shadow: none;
+  background-image: none;
+  border-image: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+  caret-color: @text;
+  color: @text;
+  transition: {TRANSITION};
+}
+/* State changes are colour only, and immediate while pressed or disabled. */
+*:active, *:disabled { transition: none; }
+*:disabled { color: @disabled_text; -gtk-icon-effect: none; }
+*:backdrop { -gtk-icon-effect: none; }
+/* Text selection is opaque and keeps its colours in an unfocused window. */
+selection, selection:focus, selection:backdrop, label selection, textview text selection, entry selection {
+  background-color: @selection;
+  color: @selection_text;
+}
+.background { background-color: @window; color: @text; }
+window, dialog, messagedialog, .csd { background-color: @window; color: @text; }
+window decoration { box-shadow: none; margin: 0; border: {BORDER}px solid @border; border-radius: {R_WINDOW}; }
+/* A popup window (menu, combo list) is only a carrier: GTK still draws its decoration, so without this the popup would
+ * wear a second border and a square window fill around the menu's own rounded frame. */
+window.popup, window.popup decoration { background-color: transparent; border: none; border-radius: 0; box-shadow: none; }
+.view, iconview, textview text, treeview.view {
+  background-color: @base; color: @text;
+}
+.dim-label, label.dim-label { color: @muted; }
+.error, label.error { color: @negative; }
+.warning, label.warning { color: @warning; }
+.success, label.success { color: @positive; }
+separator { background-color: @border_rule; min-width: 1px; min-height: 1px; opacity: 0.7; }
+frame > border, .frame { border: {BORDER}px solid @border_subtle; border-radius: {R_FRAME}; }
+scrolledwindow viewport.frame, scrolledwindow.frame { border: {BORDER}px solid @border_subtle; }
+/* A scrolled window around a widget that cannot scroll itself (a list box) gets an implicit viewport that also wears
+ * the frame class: the framed scrolled window owns the border, so the two do not stack into a double line. */
+scrolledwindow.frame > viewport.frame { border: none; border-radius: 0; }
+/* A frame with an inline toolbar under it is one unit: the frame stops square at the bottom and the toolbar takes
+ * the frame's border and the bottom radius, so no corner wedge shows between them. */
+box.vertical > scrolledwindow.frame:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.inline-toolbar { border: {BORDER}px solid @border_subtle; border-top-width: 0; border-radius: 0 0 {R_FRAME} {R_FRAME}; }
+link, .link, *:link, label link, label link:link, label link:hover, button.link label { color: @accent; }
+link:visited, *:visited, label link:visited { color: @visited; }
+
+/* Buttons ---------------------------------------------------------------------- */
+button, .button {
+  min-height: {HEIGHT_INNER}px;
+  min-width: 0;
+  padding: 0 {PADDING}px;
+  background-image: none;
+  background-color: @button;
+  color: @text;
+  border: {BORDER}px solid @outline_rest_border;
+  border-radius: {R_BUTTON};
+}
+/* The states follow the shell's behaviour profile (the outline, flat and solid paint colours: which border a state draws,
+ * which fill a selected or pressed control takes), in its precedence: disabled, pressed, selected, hover. A
+ * border that the profile turns off is transparent, so the box never changes size. */
+button:hover { background-color: @button_hover; border-color: @outline_hover_border; }
+button:checked { background-color: @outline_select_fill; color: @outline_select_text; border-color: @outline_select_border; }
+button:checked:hover { background-color: @outline_select_hover; }
+button:active, button:checked:active { background-color: @outline_pressed_fill; border-color: @outline_pressed_border; }
+/* A disabled button keeps a visible, dimmed boundary (disabled_border), not one equal to its fill: beside enabled bordered
+ * buttons a borderless disabled one looks missing. */
+button:disabled { background-color: @outline_disabled_fill; color: @disabled_text; border-color: @outline_disabled_border; }
+/* Flat buttons: the same flat paint on a tool button, a header bar button and a window control. */
+button.flat, .flat button, toolbar button, .toolbar button, headerbar button.titlebutton {
+  background-color: transparent; border-color: @flat_rest_border; }
+button.flat:hover, toolbar button:hover, .toolbar button:hover, headerbar button:hover { background-color: @button_hover; border-color: @flat_hover_border; }
+button.flat:checked, toolbar button:checked, .toolbar button:checked { background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+button.flat:active, .toolbar button:active, toolbar button:active { background-color: @flat_pressed_fill; border-color: @flat_pressed_border; }
+button.flat:disabled, toolbar button:disabled, .toolbar button:disabled { background-color: transparent; border-color: @flat_disabled_border; }
+button.suggested-action, .suggested-action {
+  background-color: @primary; color: @primary_text; border-color: @solid_rest_border; }
+button.suggested-action:hover { background-color: @primary_hover; border-color: @solid_hover_border; }
+button.suggested-action:active { background-color: @solid_pressed_fill; border-color: @solid_pressed_border; }
+button.destructive-action { background-color: @negative; color: @negative_text; border-color: @negative; }
+button.destructive-action:hover { background-color: @negative_hover; }
+/* A role fill is for an enabled action: disabled, it reads as a plain disabled button, whichever fill it had. */
+button.suggested-action:disabled, button.destructive-action:disabled {
+  background-color: @solid_disabled_fill; color: @disabled_text; border-color: @solid_disabled_border; }
+/* The universal rule above gives every node its own colour, so a button's label and icon take the button's colour
+ * explicitly, in every state. */
+button box, button label, button image, button arrow { color: inherit; }
+/* Icon-only buttons are square: width = height, no side padding. A button with a label keeps its side padding. GTK 3
+ * puts a button's icon and label in a box whose spacing is a style property (2 px), so the gap added here sits on top. */
+button.image-button:not(.text-button) { min-width: {HEIGHT_INNER}px; padding: 0; }
+button.circular, button.image-button.circular { border-radius: {R_BUTTON}; min-width: {HEIGHT_INNER}px; padding: 0; }
+button.text-button { padding: 0 {PADDING}px; }
+/* A menu button, scale button or volume button holds its icon directly, so GTK never gives it the image-button class
+ * above. It is squared the same way; a label or box a program puts inside takes the padding instead. */
+button.popup:not(.text-button), button.scale { min-width: {HEIGHT_INNER}px; padding: 0; }
+button.popup > label, button.popup > box { padding: 0 {PADDING}px; }
+button > box > image:first-child:dir(ltr) { margin-right: {SPACING_HALF}px; }
+button > box > image:first-child:dir(rtl) { margin-left: {SPACING_HALF}px; }
+/* Toolbar text buttons are flat, so their width is the only separation from a neighbour: 1.5 x the padding. */
+.toolbar button.text-button, .inline-toolbar button.text-button, toolbar button.text-button { padding: 0 {MENU_PAD}px; }
+/* GtkToolButton builds an image and a label part, so an icon-only tool button carries image-button AND text-button; a
+ * tool button with only a label has text-button alone. The icon ones are the same perfect square as every icon button. */
+toolbar button.image-button.text-button, .toolbar button.image-button.text-button, .inline-toolbar button.image-button.text-button {
+  min-width: {HEIGHT_INNER}px; padding: 0; }
+/* The hidden label beside the icon must not push it off centre with the label gap. */
+toolbar button.image-button.text-button > box > image, .toolbar button.image-button.text-button > box > image,
+.inline-toolbar button.image-button.text-button > box > image { margin: 0; }
+/* Joined controls (.linked, stack switchers): the items touch, inner corners are square and the outer corners
+ * keep the family radius. Each item owns its leading border (left, or top when vertical) and the item before it
+ * drops its trailing one, so the seam is one line of the follower's border. GTK CSS has no :has() (only sibling
+ * combinators; `+` is the immediately following sibling), so the follower cannot be asked about its leader; instead the
+ * follower takes the leader's state colour with a sibling rule: the seam after a checked or hovered button is that
+ * button's own border colour. A checked item then shows all four sides of its outline wherever it sits. Items keep
+ * their own fill; nothing is pulled together with negative margins. */
+stackswitcher { background: none; padding: 0; border-radius: 0; }
+.linked:not(.vertical) > button:not(:first-child), .linked:not(.vertical) > entry:not(:first-child),
+.linked:not(.vertical) > spinbutton:not(:first-child), .linked:not(.vertical) > menubutton:not(:first-child) > button {
+  border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: {BORDER}px; }
+.linked:not(.vertical) > button:not(:last-child), .linked:not(.vertical) > entry:not(:last-child),
+.linked:not(.vertical) > spinbutton:not(:last-child), .linked:not(.vertical) > menubutton:not(:last-child) > button {
+  border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+.linked:not(.vertical) > button:checked:not(:disabled) + button, .linked:not(.vertical) > button:checked:not(:disabled) + entry,
+.linked:not(.vertical) > button:checked:not(:disabled) + spinbutton, .linked:not(.vertical) > button:checked:not(:disabled) + menubutton > button {
+  border-left-color: @outline_select_border; }
+.linked:not(.vertical) > button:hover + button:not(:checked), .linked:not(.vertical) > button:hover + entry,
+.linked:not(.vertical) > button:hover + spinbutton, .linked:not(.vertical) > button:hover + menubutton > button {
+  border-left-color: @outline_hover_border; }
+.linked.vertical > button:not(:first-child), .linked.vertical > entry:not(:first-child),
+.linked.vertical > spinbutton:not(:first-child) {
+  border-top-left-radius: 0; border-top-right-radius: 0; border-top-width: {BORDER}px; }
+.linked.vertical > button:not(:last-child), .linked.vertical > entry:not(:last-child),
+.linked.vertical > spinbutton:not(:last-child) {
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-width: 0; }
+.linked.vertical > button:checked:not(:disabled) + button, .linked.vertical > button:checked:not(:disabled) + entry,
+.linked.vertical > button:checked:not(:disabled) + spinbutton { border-top-color: @outline_select_border; }
+.linked.vertical > button:hover + button:not(:checked), .linked.vertical > button:hover + entry,
+.linked.vertical > button:hover + spinbutton { border-top-color: @outline_hover_border; }
+/* A disabled item is dim on all four sides and never lends its side to a neighbour. The seam is the follower's leading
+ * border, so beside a disabled item it would show the neighbour's bright (or checked) colour as that item's own
+ * side, and a disabled follower would show the leader's colour as its own. Each disabled button therefore draws the
+ * sides it does not own as an inset line (inside its box, no size change), and the seam line keeps being the
+ * outline of the enabled item it touches: bright on an enabled follower, the leader's outline colour on a disabled
+ * follower, dim when both are disabled. */
+.linked:not(.vertical) > button:disabled:not(:first-child) { border-left-color: @outline_rest_border; box-shadow: inset {BORDER}px 0 0 @outline_disabled_border; }
+.linked:not(.vertical) > button:disabled:not(:last-child) { box-shadow: inset -{BORDER}px 0 0 @outline_disabled_border; }
+.linked:not(.vertical) > button:disabled:not(:first-child):not(:last-child) {
+  box-shadow: inset {BORDER}px 0 0 @outline_disabled_border, inset -{BORDER}px 0 0 @outline_disabled_border; }
+.linked:not(.vertical) > button:disabled + button:disabled { border-left-color: @outline_disabled_border; }
+.linked.vertical > button:disabled:not(:first-child) { border-top-color: @outline_rest_border; box-shadow: inset 0 {BORDER}px 0 @outline_disabled_border; }
+.linked.vertical > button:disabled:not(:last-child) { box-shadow: inset 0 -{BORDER}px 0 @outline_disabled_border; }
+.linked.vertical > button:disabled:not(:first-child):not(:last-child) {
+  box-shadow: inset 0 {BORDER}px 0 @outline_disabled_border, inset 0 -{BORDER}px 0 @outline_disabled_border; }
+.linked.vertical > button:disabled + button:disabled { border-top-color: @outline_disabled_border; }
+/* An icon-only item that drops its trailing border is one border narrower than a lone icon button: SEAM_SIDE (inner
+ * height + one border) keeps every item of the group one control height square. */
+.linked:not(.vertical) > button.image-button:not(.text-button):not(:last-child) { min-width: {SEAM_SIDE}px; }
+.linked.vertical > button.image-button:not(.text-button):not(:last-child) { min-height: {SEAM_SIDE}px; }
+/* Needs-attention: the stack switcher button of a page asking for attention draws a warning boundary and text. */
+stackswitcher button.needs-attention { border-color: @warning; color: @warning; }
+button.link, button.link:hover { background-color: transparent; border-color: @border_resting_link; color: @accent; }
+menubutton > button, combobox button { padding: 0 {PADDING}px; }
+combobox arrow, menubutton arrow { min-width: 16px; min-height: 16px; }
+
+/* Text entry ------------------------------------------------------------------- */
+entry, spinbutton {
+  min-height: {HEIGHT_INNER}px;
+  padding: 0 {PADDING_WIDE}px;
+  background-color: @input_fill;
+  color: @text;
+  border: {BORDER}px solid @outline_rest_border;
+  border-radius: {R_INPUT};
+}
+entry:hover, spinbutton:hover { background-color: @input_fill_hover; border-color: @outline_hover_border; }
+entry:disabled, spinbutton:disabled { background-color: @input_fill_disabled; color: @disabled_text; border-color: @outline_disabled_border; }
+/* On the raised surface (bars, popovers) the field is lifted from that surface, not from the base. */
+headerbar entry, headerbar spinbutton, toolbar entry, .toolbar entry, actionbar entry, searchbar entry, popover entry, popover spinbutton,
+infobar entry { background-color: @input_fill_bar; }
+headerbar entry:hover, headerbar spinbutton:hover, toolbar entry:hover, .toolbar entry:hover, actionbar entry:hover, searchbar entry:hover,
+popover entry:hover, popover spinbutton:hover, infobar entry:hover { background-color: @input_fill_bar_hover; }
+headerbar entry:disabled, headerbar spinbutton:disabled, toolbar entry:disabled, .toolbar entry:disabled, actionbar entry:disabled,
+searchbar entry:disabled, popover entry:disabled, popover spinbutton:disabled, infobar entry:disabled { background-color: @disabled_fill; }
+entry.error { border-color: @negative; }
+entry.warning { border-color: @warning; }
+entry image { color: @muted; }
+entry progress { background-color: @primary; min-height: 2px; }
+/* A spinbutton is one bordered box: the entry inside it and two square buttons. The entry node gets the spinbutton's
+ * state flags (hover, focus, disabled), so its own entry rules are put out in every state and the box is the only
+ * thing that paints. The box has no padding and the same height as an entry: the buttons are squares inset by half a
+ * spacing on every side (SPIN_BTN = inner height - 2 * half spacing), so the whole is one control height. */
+spinbutton { padding: 0; }
+spinbutton entry, spinbutton entry:hover, spinbutton entry:focus, spinbutton entry:disabled {
+  min-height: 0; margin: 0; padding: 0 {PADDING_WIDE}px; border: none; border-radius: 0;
+  background: none; background-color: transparent; box-shadow: none; outline-style: none; }
+spinbutton:not(.vertical) button { min-width: {SPIN_BTN}px; min-height: {SPIN_BTN}px; padding: 0; margin: {SPACING_HALF}px 0;
+  border: none; border-radius: {R_BUTTON}; background-color: transparent; box-shadow: none; }
+spinbutton:not(.vertical) button.up:dir(ltr) { margin-right: {SPACING_HALF}px; }
+spinbutton:not(.vertical) button.up:dir(rtl) { margin-left: {SPACING_HALF}px; }
+spinbutton.vertical entry { padding: 0; }
+spinbutton.vertical button { min-height: {SPIN_BTN}px; min-width: {HEIGHT_INNER}px; padding: 0; margin: 0;
+  border: none; border-radius: 0; background-color: transparent; box-shadow: none; }
+spinbutton button:hover { background-color: @button_hover; }
+spinbutton button:active { background-color: @flat_pressed_fill; }
+spinbutton button:disabled { background-color: transparent; }
+
+/* Check, radio, switch --------------------------------------------------------- */
+/* A check or radio draws as a builtin icon: its content box is min-width x min-height and the padding and border are
+ * added around it. Unchecked, the content is the indicator size. A checked radio is a ring and a dot of one shape:
+ * the dot is the content box, the padding is the gap, and the whole keeps the unchecked size. */
+check, radio {
+  min-width: {INDICATOR}px; min-height: {INDICATOR}px;
+  background-image: none;
+  background-color: @base;
+  border: {BORDER}px solid @border;
+  color: @primary_text;
+  margin: 0 {SPACING_HALF}px 0 0;
+  -gtk-icon-source: none;
+}
+check { border-radius: {R_CHECK}; }
+radio { border-radius: {R_RADIO}; } /* a radio is round by definition: any radius >= half its size */
+check:hover, radio:hover { background-color: @base_hover; box-shadow: 0 0 0 {HALO_SMALL}px alpha(@text, 0.06); }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate {
+  background-color: @primary; border-color: @primary; color: @primary_text; }
+check:checked { -gtk-icon-source: -gtk-icontheme("object-select-symbolic"); }
+check:indeterminate { -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); }
+/* The dot follows the outer radius, so a square radio holds a square dot and a round one a round dot, with no glyph. */
+radio:checked { -gtk-icon-source: none; border-color: @primary; padding: {RADIO_PAD}px; min-width: {RADIO_DOT}px; min-height: {RADIO_DOT}px;
+  background-color: transparent; background-image: linear-gradient(@primary, @primary), linear-gradient(@base, @base);
+  background-clip: content-box, border-box; }
+check:disabled, radio:disabled { background-color: @disabled_base; border-color: @disabled_border; }
+check:checked:disabled, radio:checked:disabled { background-color: @disabled_strong; border-color: @disabled_strong; color: @disabled_text; }
+radio:checked:disabled { background-color: transparent; background-image: linear-gradient(@disabled_strong, @disabled_strong), linear-gradient(@disabled_base, @disabled_base); }
+checkbutton, radiobutton { padding: 2px 0; }
+switch {
+  min-width: {SWITCH_W}px; min-height: {SWITCH_H}px;
+  background-color: @track; border: {BORDER}px solid @track; border-radius: {R_SWITCH}; color: @text;
+}
+switch:checked { background-color: @primary; border-color: @primary; }
+switch slider {
+  min-width: {SWITCH_H}px; min-height: {SWITCH_H}px; margin: 0;
+  background-color: @text; border: none; border-radius: {R_SLIDER};
+}
+switch:checked slider { background-color: @primary_text; }
+switch:disabled { background-color: @disabled_fill; border-color: @disabled_fill; }
+
+/* Scale, progress, level ------------------------------------------------------- */
+progressbar trough, levelbar trough {
+  background-color: @track; border: none; border-radius: {R_TRACK}; min-height: {TRACK}px; min-width: {TRACK}px; }
+progressbar progress, levelbar block.filled {
+  background-color: @primary; border: none; border-radius: {R_TRACK}; min-height: {TRACK}px; min-width: {TRACK}px; }
+/* Scale: square-cornered trough, highlight and fill (not pills). */
+scale trough, scale trough fill { background-color: @track; border: none; border-radius: 0; min-height: {TRACK}px; min-width: {TRACK}px; }
+scale trough highlight { background-color: @primary; border: none; border-radius: 0; min-height: {TRACK}px; min-width: {TRACK}px; }
+scale slider {
+  min-width: {SLIDER}px; min-height: {SLIDER}px; margin: {SLIDER_MARGIN}px;
+  background-color: @primary; border: none; border-radius: {R_SLIDER}; box-shadow: none; outline: none; }
+scale slider:hover { background-color: @primary_hover; }
+scale slider:active { background-color: @primary_pressed; }
+scale slider:disabled { background-color: @disabled_strong; }
+scale trough:disabled { background-color: @disabled_fill; }
+scale marks, scale mark { color: @muted; }
+scale value { color: @muted; }
+/* Step marks: a 1px tick, a spacing long, set off the trough by the spacing. */
+scale indicator { background-color: @muted; border: none; border-radius: 0; min-width: 1px; min-height: 1px; }
+scale.horizontal indicator { min-height: {SPACING}px; }
+scale.vertical indicator { min-width: {SPACING}px; }
+scale.horizontal marks.top { margin-bottom: {SPACING}px; margin-top: -{MARK_OUT}px; }
+scale.horizontal marks.bottom { margin-top: {SPACING}px; margin-bottom: -{MARK_OUT}px; }
+scale.vertical marks.top { margin-right: {SPACING}px; margin-left: -{MARK_OUT}px; }
+scale.vertical marks.bottom { margin-left: {SPACING}px; margin-right: -{MARK_OUT}px; }
+/* The slider overflows the thin trough through a negative margin, and the
+ * scale's padding (half the slider plus the spacing) holds that room so stacked sliders never touch. */
+scale.horizontal { min-height: {TRACK}px; padding: {SCALE_PAD}px 0; margin: 0; }
+scale.vertical { min-width: {TRACK}px; padding: 0 {SCALE_PAD}px; margin: 0; }
+progressbar { color: @text; }
+progressbar progress { min-height: {SPACING}px; border-radius: {R_PROGRESS}; }
+progressbar trough { min-height: {SPACING}px; border-radius: {R_PROGRESS}; }
+levelbar block { min-width: {LEVEL_W}px; min-height: {SPACING}px; background-color: @track; border-radius: {R_PROGRESS}; }
+levelbar block.low { background-color: @warning; }
+levelbar block.high { background-color: @positive; }
+levelbar block.full { background-color: @primary; }
+
+/* Scrollbars ------------------------------------------------------------------- */
+/* The slider is {SCROLL_VIS}px thick and sits flush on the outer edge of the bar, so the empty strip (a transparent
+ * border of the trough, so the trough's own paint stops at it) is on the content side: a scrolled window puts
+ * "right"/"left" on a vertical bar and "bottom"/"top" on a horizontal one, and the transparent border goes on the
+ * opposite side. The bar keeps its full thickness ({SCROLL}px) as hit area. At least {SCROLL_LEN}px long. */
+scrollbar { background-color: transparent; border: none; box-shadow: none; outline: none; }
+scrollbar trough { border: 0 solid transparent; background: none; background-clip: padding-box; padding: 0; outline: none; }
+scrollbar button, scrollbar button:hover, scrollbar button:active, scrollbar button:disabled {
+  min-width: 0; min-height: 0; padding: 0; margin: 0; border: none; background: none; opacity: 0; }
+scrollbar slider {
+  min-width: {SCROLL_VIS}px; min-height: {SCROLL_VIS}px; margin: 0; border: none; border-radius: {R_SCROLLBAR};
+  background-color: @thumb; box-shadow: none; outline: none; }
+scrollbar.horizontal slider { min-width: {SCROLL_LEN}px; }
+scrollbar.vertical slider { min-height: {SCROLL_LEN}px; }
+scrollbar.vertical.right trough { border-left-width: {SCROLL_GAP}px; }
+scrollbar.vertical.left trough { border-right-width: {SCROLL_GAP}px; }
+scrollbar.horizontal.bottom trough { border-top-width: {SCROLL_GAP}px; }
+scrollbar.horizontal.top trough { border-bottom-width: {SCROLL_GAP}px; }
+/* A popover menu has no use for a minimum slider length. */
+popover scrolledwindow scrollbar.vertical slider { min-height: 0; }
+popover scrolledwindow scrollbar.horizontal slider { min-width: 0; }
+scrollbar slider:hover { background-color: @thumb_hover; }
+scrollbar slider:active { background-color: @thumb_active; }
+scrollbar slider:disabled { background-color: @disabled_fill; }
+/* The hover highlight is painted by the trough, which stops at the empty strip, so it is exactly as wide as the slider. */
+scrollbar.overlay-indicator.dragging trough, scrollbar.overlay-indicator.hovering trough { background-color: alpha(@text, 0.04); }
+scrollbar undershoot, scrollbar overshoot { background: none; border: none; }
+
+/* Notebook, stack switcher ----------------------------------------------------- */
+/* A tab is a control of the family height: its content box is the inner height, the border makes up the rest, and the
+ * header adds no padding of its own (the tab outline is inside the tab box). */
+notebook > header { background-color: @window; border: none; margin: 0; padding: 0; border-radius: 0; }
+notebook > header.top { border-bottom: {BORDER}px solid @border_rule; }
+notebook > header.bottom { border-top: {BORDER}px solid @border_rule; }
+notebook > header.left { border-right: {BORDER}px solid @border_rule; }
+notebook > header.right { border-left: {BORDER}px solid @border_rule; }
+notebook > header tabs { margin: 0; }
+notebook > header tab {
+  min-width: 0; min-height: {HEIGHT_INNER}px; padding: 0 {PADDING}px;
+  background-color: transparent; color: @tab_text; border: {BORDER}px solid transparent; border-radius: {R_TAB}; }
+notebook > header tab label, notebook > header tab image { color: inherit; opacity: 1; }
+notebook > header tab:hover { background-color: @window_hover; color: @text; border-color: @flat_hover_border; }
+notebook > header tab:backdrop, notebook > header tab:disabled { color: @disabled_text; }
+/* The active tab takes the flat family's selected paint (a boundary only where the behaviour profile draws one). */
+notebook > header tab:checked { background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+notebook > header tab:checked label, notebook > header tab:checked image { color: @flat_select_text; }
+notebook > header tab:checked:hover { background-color: @flat_select_hover; }
+notebook > header tab.needs-attention label, notebook > header tab.needs-attention image { color: @warning; }
+notebook > header tab.needs-attention:not(:checked) { border-color: @warning; }
+notebook > stack:not(:only-child) { background-color: @window; }
+notebook > header tab button { min-height: 0; min-width: 0; padding: 0; border: none; background: none; }
+/* The icon-button rule above outranks plain selectors, so this one spells out its classes. A tab's close button fills the
+ * tab's content height (a box child stretches), so it is a square of that height. */
+notebook > header tab button.flat.image-button:not(.text-button) { min-width: {HEIGHT_INNER}px; }
+stackswitcher button { min-height: {HEIGHT_INNER}px; padding: 0 {PADDING}px; }
+/* The scroll arrows of a crowded tab strip are builtin icons: they are made flat controls of the tab height, so
+ * they read as part of the strip and never fall back to GTK's own look. */
+notebook > header > tabs > arrow {
+  min-width: {ARROW}px; min-height: {ARROW}px; padding: {ARROW_PAD}px; margin: 0;
+  background-color: transparent; color: @tab_text; border: {BORDER}px solid transparent; border-radius: {R_TAB}; box-shadow: none; }
+notebook > header > tabs > arrow:hover { background-color: @window_hover; color: @text; border-color: @flat_hover_border; }
+notebook > header > tabs > arrow:active { background-color: @flat_pressed_fill; color: @text; border-color: @flat_pressed_border; }
+notebook > header > tabs > arrow:disabled { color: @disabled_text; }
+/* An assistant lists its steps down the side like vertical tabs: one tab height each, the current step takes the
+ * selected tab paint. */
+assistant .sidebar { background-color: @elevated; border: none; border-right: {BORDER}px solid @border_rule; }
+assistant .sidebar:dir(rtl) { border-right: none; border-left: {BORDER}px solid @border_rule; }
+assistant .sidebar label {
+  min-height: {HEIGHT_INNER}px; padding: 0 {PADDING}px; margin: 0; background-color: transparent; color: @tab_text;
+  border: {BORDER}px solid transparent; border-radius: {R_TAB}; }
+assistant .sidebar label.highlight { background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+
+/* Lists and trees -------------------------------------------------------------- */
+treeview.view { background-color: @base; color: @text; }
+treeview.view header button {
+  background-color: @window; color: @text; border: none; border-radius: 0;
+  border-bottom: {BORDER}px solid @border; border-right: {BORDER}px solid @border; padding: 0 {PADDING}px; }
+treeview.view header button:hover { background-color: @button_hover; }
+treeview.view.expander { color: @muted; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
+treeview.view.expander:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+treeview.view acceleditor > label { background-color: @container; }
+treeview.view.dnd { box-shadow: inset 0 0 0 1px @accent; }
+treeview.view.rubberband, rubberband, flowbox rubberband {
+  border: 1px solid @accent; background-color: alpha(@accent, 0.2); }
+list, listview { background-color: @base; color: @text; }
+list row { background-color: transparent; }
+list > row { padding: {SPACING_HALF}px {PADDING_WIDE}px; }
+row.activatable:hover { background-color: @base_hover; }
+/* A row's icon is one spacing from its label (GTK 3 has no border-spacing, so the gap is the icon's margin). */
+row > box > image:first-child:dir(ltr), row > image:first-child:dir(ltr) { margin-right: {SPACING}px; }
+row > box > image:first-child:dir(rtl), row > image:first-child:dir(rtl) { margin-left: {SPACING}px; }
+
+/* Menus and popovers ----------------------------------------------------------- */
+menubar, .menubar { background-color: @elevated; color: @text; border: none; border-bottom: {BORDER}px solid @border_rule; padding: 0; }
+/* The text gets the horizontal padding of a toolbar text button (1.5 x padding, see above). */
+menubar > menuitem { padding: 0 {MENU_PAD}px; min-height: {HEIGHT_INNER}px; border-radius: 0; background-color: transparent; }
+menubar > menuitem:hover { background-color: @elevated_hover; color: @text; box-shadow: inset 0 0 0 {BORDER}px @flat_hover_border; }
+menubar > menuitem:selected, menubar > menuitem:checked { background-color: @flat_select_fill; color: @flat_select_text; box-shadow: inset 0 0 0 {BORDER}px @flat_select_border; }
+menubar > menuitem:disabled { color: @disabled_text; }
+menu, .menu, .context-menu {
+  background-color: @elevated; color: @text;
+  border: {BORDER}px solid @border; border-radius: {R_MENU}; padding: {SPACING}px; margin: 0; }
+/* Menu rows: flat and borderless in every state; the popup frame alone carries the border. The 1px
+ * transparent border keeps the box identical in all states so a highlighted row is as wide as the rest. GTK 3 marks the
+ * highlighted row :hover (also when it is reached by the keyboard). */
+menu menuitem, .menu menuitem {
+  min-height: 16px; padding: {ITEM_V}px {PADDING}px; margin: 0; border: {BORDER}px solid transparent; border-radius: {R_ROW};
+  background-color: transparent; color: @text; box-shadow: none; outline: none; }
+menu menuitem:hover { background-color: @elevated_hover; color: @text; border-color: @flat_hover_border; }
+menu menuitem:selected { background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+menu menuitem:disabled { color: @disabled_text; }
+menu menuitem label, menu menuitem arrow, menu menuitem image { background-color: transparent; color: inherit; }
+menu menuitem:selected label, menu menuitem:selected arrow { color: @flat_select_text; }
+menu menuitem arrow { min-width: 16px; color: @muted; }
+menu menuitem accelerator { color: @muted; margin-left: {ACCEL}px; }
+menu separator, .menu separator { margin: 4px 0; background-color: @border_rule; }
+/* The arrows that scroll a menu taller than the screen: builtin icons on the menu surface, like a menu row. */
+menu arrow.top, menu arrow.bottom {
+  min-width: {ARROW}px; min-height: {ARROW}px; padding: {SPACING_HALF}px 0; margin: 0;
+  background-color: transparent; color: @muted; border: none; box-shadow: none; }
+menu arrow.top { border-bottom: {BORDER}px solid @border_rule; border-radius: {R_ROW} {R_ROW} 0 0; }
+menu arrow.bottom { border-top: {BORDER}px solid @border_rule; border-radius: 0 0 {R_ROW} {R_ROW}; }
+menu arrow.top:hover, menu arrow.bottom:hover { background-color: @elevated_hover; color: @text; }
+menu arrow.top:disabled, menu arrow.bottom:disabled { color: @disabled_text; }
+menuitem check, menuitem radio { background-color: transparent; border-color: transparent; }
+menuitem check:checked, menuitem radio:checked { color: @text; background-color: transparent; }
+combobox menu menuitem, combobox window.popup menuitem { min-height: {HEIGHT_INNER}px; }
+/* A popover: the node itself is the box. The border and the fill separate it from the page. */
+popover, popover.background {
+  background-color: @elevated; color: @text; border: {BORDER}px solid @border; border-radius: {R_POPOVER}; padding: {SPACING}px; }
+popover > arrow { background-color: @elevated; border: {BORDER}px solid @border; }
+popover separator { background-color: @border_rule; margin: {SPACING_HALF}px 0; }
+popover modelbutton { min-height: {MENU_H}px; min-width: {MENU_W}px; padding: {SPACING_HALF}px {MENU_PAD}px; border: {BORDER}px solid transparent; border-radius: {R_ROW}; background: none; color: @text; box-shadow: none; }
+popover modelbutton:hover { background-color: @elevated_hover; color: @text; border-color: @flat_hover_border; }
+popover modelbutton:selected, popover modelbutton:checked { background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+popover modelbutton:disabled { color: @disabled_text; }
+popover modelbutton accelerator { color: @muted; margin-left: {ACCEL}px; }
+tooltip, tooltip.background {
+  background-color: @elevated; color: @text; border: {BORDER}px solid @border; border-radius: {R_TOOLTIP}; }
+tooltip * { background-color: transparent; color: @text; }
+
+/* Bars ------------------------------------------------------------------------- */
+headerbar, .titlebar, headerbar.titlebar, window > .titlebar, window.csd > .titlebar, .titlebar headerbar {
+  min-height: {BAR_H}px; padding: 0 {BAR_PAD}px; margin: 0;
+  background-color: @elevated; color: @text; border: none; border-bottom: {BORDER}px solid @border_rule; border-radius: 0; }
+headerbar:backdrop, .titlebar:backdrop { background-color: @elevated; color: @muted; }
+headerbar entry, headerbar button { background-image: none; }
+/* The title keeps the weight of every other label: typography does not change with state or role. */
+headerbar .subtitle { color: @muted; }
+toolbar, .toolbar, .inline-toolbar { background-color: @elevated; color: @text; padding: {SPACING_HALF}px; }
+statusbar { background-color: @elevated; color: @muted; border-top: {BORDER}px solid @border_rule; padding: {SPACING_HALF}px {PADDING}px; }
+actionbar { background-color: @elevated; border-top: {BORDER}px solid @border_rule; padding: {BAR_PAD}px; }
+searchbar { background-color: @elevated; border-bottom: {BORDER}px solid @border_rule; padding: {SPACING_HALF}px; }
+/* Info bars are tonal: the status colour mixed into the base (StatusTint), a full 1px border in the status
+ * colour, text chosen readable on that fill. The status is carried by hue, border and the icon, not by a solid slab. */
+infobar { border: {BORDER}px solid @border; border-radius: 0; }
+infobar, infobar label { text-shadow: none; }
+infobar.info, infobar.other { background-color: @info_fill; color: @info_on_fill; border-color: @info; }
+infobar.warning { background-color: @warning_fill; color: @warning_on_fill; border-color: @warning; }
+infobar.error { background-color: @negative_fill; color: @negative_on_fill; border-color: @negative; }
+infobar.question { background-color: @info_fill; color: @info_on_fill; border-color: @primary; }
+infobar.success { background-color: @positive_fill; color: @positive_on_fill; border-color: @positive; }
+infobar label, infobar image { color: inherit; }
+infobar button { background-color: transparent; border-color: currentColor; color: inherit; }
+infobar button:hover { background-color: alpha(@text, 0.12); }
+/* The splitter is a 1px rule: GTK's builtin handle icon and border are switched off, also for the wide variant. */
+paned > separator, paned > separator.wide {
+  background-color: @border_rule; background-image: none; -gtk-icon-source: none; border-style: none; min-width: 1px; min-height: 1px; }
+expander arrow { min-width: 16px; min-height: 16px; color: @muted; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
+expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+calendar { background-color: @base; color: @text; border: {BORDER}px solid @border_subtle; border-radius: {R_SURFACE}; padding: {SPACING}px; }
+calendar:selected { background-color: @flat_select_fill; color: @flat_select_text; border-radius: {R_ROW}; }
+calendar.header { color: @text; }
+calendar.button { color: @muted; }
+calendar:indeterminate { color: @disabled_text; }
+colorswatch { border-radius: {R_SURFACE}; border: {BORDER}px solid @border; }
+colorswatch:selected { outline: {FOCUS}px solid @focus; outline-offset: 1px; }
+cellview { background-color: transparent; }
+.sidebar { background-color: @window; border-color: @border; }
+/* The keys in the shortcuts window: a small control, so the key reads as a key in the theme's own colours. */
+.keycap {
+  min-width: {SPIN_BTN}px; min-height: {SPIN_BTN}px; padding: 0 {SPACING}px; margin: 0;
+  background-color: @button; color: @text; border: {BORDER}px solid @border_subtle; border-radius: {R_BUTTON}; box-shadow: none; }
+.osd, .osd button { background-color: @button; color: @text; }
+.app-notification { background-color: @button; color: @text; border: {BORDER}px solid @border; border-radius: {R_SURFACE}; padding: {SPACING}px; }
+/* The notification is a GtkFrame: its own outline is the only one, not the generic frame border inside it. */
+.app-notification > border { border: none; border-radius: 0; }
+button.emoji-section { border-radius: 0; }
+/* Window controls: a square of the control height, centred in the bar by GTK; the gap between them is the margin. */
+headerbar button.titlebutton { min-width: {HEIGHT_INNER}px; min-height: {HEIGHT_INNER}px; margin: 0 {BAR_PAD}px; padding: 0; border-radius: {R_BUTTON}; background-color: transparent; }
+headerbar button.titlebutton:hover { background-color: @button_hover; }
+headerbar button.titlebutton.close:hover { background-color: @negative; color: @negative_text; }
+/* Header bar children keep the spacing above and below so they sit at their own height instead of stretching to the bar.
+ * Buttons inside a composite widget sit flush with it. */
+headerbar entry, headerbar spinbutton, headerbar button:not(.titlebutton), headerbar menubutton, headerbar stackswitcher,
+headerbar combobox, headerbar colorbutton, headerbar fontbutton, headerbar .linked, headerbar checkbutton { margin-top: {BAR_PAD}px; margin-bottom: {BAR_PAD}px; }
+/* A switch is smaller than a control: centre it in the bar content instead of stretching it. */
+headerbar switch { margin: {SWITCH_BAR}px 0; }
+/* The bar is the colour of the resting track, so an unchecked switch gets the control border to show its size. */
+headerbar switch:not(:checked) { border-color: @border; }
+headerbar menubutton > button, headerbar spinbutton button, headerbar stackswitcher > button,
+headerbar combobox button, headerbar .linked > menubutton, headerbar .linked > button, headerbar .linked > entry { margin-top: 0; margin-bottom: 0; }
+headerbar stackswitcher > button { padding: 0 {BAR_TAB_PAD}px; }
+
+/* State layer ----------------------------------------------------------------- *
+ * Later rules win at equal specificity, so this layer states the shared state model once for the rows, trees and
+ * icon views. Colour-only state changes, one border, no side strips, no weight or size change. */
+
+/* Selection: the flat family's fill, a boundary only where the profile draws one, the readable text colour. Rows keep
+ * their size in every state (the boundary exists, transparent, in the rest state). */
+row, flowboxchild { border: {BORDER}px solid transparent; }
+row:hover, flowboxchild:hover { background-color: @base_hover; border-color: @flat_hover_border; }
+row:selected, flowboxchild:selected, iconview:selected, treeview.view:selected, .view:selected {
+  background-color: @flat_select_fill; color: @flat_select_text; border-color: @flat_select_border; }
+row:selected:hover, flowboxchild:selected:hover { background-color: @flat_select_hover; }
+treeview.view:hover { background-color: @base_hover; }
+row:disabled, treeview.view:disabled { color: @disabled_text; }
+row:active, row:selected:active { background-color: @flat_pressed_fill; border-color: @flat_pressed_border; }
+/* Selected content stays readable on the selection fill in every widget that selects, also in an unfocused window. */
+row:selected label, row:selected image, menuitem:selected label, iconview:selected,
+list row:selected label, list row:selected image { color: @flat_select_text; }
+row:selected:backdrop, treeview.view:selected:backdrop, iconview:selected:backdrop { background-color: @flat_select_fill; color: @flat_select_text; }
+placessidebar row:selected, .sidebar row:selected { background-color: @flat_select_fill; color: @flat_select_text; }
+/* A link inside a selection keeps contrast. */
+*:selected link, *:selected *:link { color: @flat_select_text; }
+/* A drop target of a row, and of a file chooser button: a boundary in the primary colour. It sits below the pressed
+ * state and above focus. */
+row:drop(active) { border-color: @primary; }
+filechooserbutton:drop(active) { box-shadow: inset 0 0 0 {FOCUS}px @primary; background-color: @selection; }
+
+/* Lists beside a scrollbar: the overlay slider is {SCROLL_VIS}px wide on the row's end edge, so rows in a scrolled
+ * window keep that much clear on the end side, so content is never under the control. */
+scrolledwindow list > row { padding-right: calc({PADDING}px + {SCROLL_VIS}px); }
+
+/* One focus ring for every focusable widget: same width, same offset, same radius. GTK 3 draws it only for a widget
+ * that has keyboard focus (the outline of a widget whose draw reports a ring), so no :focus-visible is needed. The
+ * border keeps its color so the ring is the only thing that changes. */
+button:focus, entry:focus, spinbutton:focus, combobox:focus, combobox button:focus,
+notebook > header tab:focus, treeview.view:focus, iconview:focus, textview:focus, row:focus,
+modelbutton:focus, button.link:focus, link:focus, colorswatch:focus, scrolledwindow:focus {
+  outline-style: solid; outline-width: {FOCUS}px; outline-color: @focus; outline-offset: {RING_OFFSET}px; }
+checkbutton:focus, radiobutton:focus, switch:focus {
+  outline-style: solid; outline-width: {FOCUS}px; outline-color: @focus; outline-offset: {FOCUS_OUT}px; }
+button:focus:not(:hover):not(:active), entry:focus { border-color: @outline_rest_border; }
+spinbutton entry:focus { outline-style: none; }
+scrolledwindow:focus, treeview.view:focus, iconview:focus, textview:focus { outline-style: none; }
+button:backdrop, entry:backdrop { outline-style: none; }

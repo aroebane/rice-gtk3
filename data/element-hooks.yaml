@@ -1,0 +1,332 @@
+# The element ids and the CSS node hooks of the GTK 3 widgets, taken from data/elements.yaml (the manifest
+# is authoritative). elements.py turns this into a C table; [Element.<id>] overrides are checked against the ids.
+- id: widget
+  hooks: ["*"]
+- id: button
+  hooks: ["button", "button.flat", "button.text-button", "button.image-button", "button.circular", "button.osd", "button:checked", "button:backdrop"]
+- id: button-osd
+  hooks: ["button.osd"]
+- id: togglebutton
+  hooks: ["button", "button:checked"]
+- id: linkbutton
+  hooks: ["button", "button.link", "button:visited"]
+- id: menubutton
+  hooks: ["button", "button:checked"]
+- id: fontbutton
+  hooks: ["button", "button.font"]
+- id: scalebutton
+  hooks: ["button", "scale-popup"]
+- id: lockbutton
+  hooks: ["button"]
+- id: toolbutton
+  hooks: ["toolbutton", "toolbutton > button", "toolbar toolbutton > button"]
+- id: checkbutton
+  hooks: ["checkbutton", "checkbutton check", "checkbutton:checked", "checkbutton:indeterminate", "checkbutton.text-button"]
+- id: checkbutton-check
+  hooks: ["checkbutton check", "check", "check:checked", "check:indeterminate"]
+- id: radiobutton
+  hooks: ["radiobutton", "radio", "radio:checked", "radiobutton.text-button"]
+- id: radiobutton-radio
+  hooks: ["radiobutton radio", "radio", "radio:checked"]
+- id: switch
+  hooks: ["switch", "switch:checked", "switch slider", "switch:disabled"]
+- id: switch-slider
+  hooks: ["switch slider", "switch:checked > slider", "switch:hover slider"]
+- id: entry
+  hooks: ["entry", "entry:focus", "entry:disabled", "entry.error", "entry:drop(active)"]
+- id: entry-undershoot
+  hooks: ["entry undershoot", "undershoot"]
+- id: entry-selection
+  hooks: ["entry selection", "selection"]
+- id: entry-progress
+  hooks: ["entry progress", "progress"]
+- id: searchentry
+  hooks: ["entry.search", "entry.search:focus"]
+- id: spinbutton
+  hooks: ["spinbutton", "spinbutton entry", "spinbutton button.up", "spinbutton button.down"]
+- id: spinbutton-entry
+  hooks: ["spinbutton entry"]
+- id: spinbutton-up
+  hooks: ["spinbutton button.up"]
+- id: spinbutton-down
+  hooks: ["spinbutton button.down"]
+- id: searchbar
+  hooks: ["searchbar", "searchbar > revealer > box"]
+- id: combobox
+  hooks: ["combobox", "combobox button.combo", "combobox arrow"]
+- id: combobox-button
+  hooks: ["combobox button.combo"]
+- id: scale
+  hooks: ["scale", "scale.horizontal", "scale.vertical", "scale.fine-tune", "scale trough", "scale slider"]
+- id: scale-trough
+  hooks: ["scale trough", "scale.fine-tune trough"]
+- id: scale-highlight
+  hooks: ["scale highlight", "scale trough highlight"]
+- id: scale-fill
+  hooks: ["scale fill", "scale trough fill"]
+- id: scale-slider
+  hooks: ["scale slider"]
+- id: scale-value
+  hooks: ["scale value"]
+- id: scale-marks
+  hooks: ["scale marks", "scale marks.top", "scale marks.bottom", "scale marks.left", "scale marks.right"]
+- id: scale-mark
+  hooks: ["scale marks mark"]
+- id: scale-mark-indicator
+  hooks: ["scale indicator", "scale.horizontal indicator"]
+- id: scale-mark-label
+  hooks: ["scale marks label"]
+- id: scrollbar
+  hooks: ["scrollbar", "scrollbar.horizontal", "scrollbar.vertical", "scrollbar.fine-tune", "scrollbar.overlay-indicator", "scrollbar slider", "scrollbar button"]
+- id: scrollbar-slider
+  hooks: ["scrollbar slider"]
+- id: scrollbar-button
+  hooks: ["scrollbar button", "scrollbar button.up", "scrollbar button.down"]
+- id: scrolledwindow
+  hooks: ["scrolledwindow", "scrolledwindow overshoot", "scrolledwindow undershoot"]
+- id: scrolledwindow-overshoot
+  hooks: ["scrolledwindow overshoot"]
+- id: scrolledwindow-undershoot
+  hooks: ["scrolledwindow undershoot"]
+- id: viewport
+  hooks: ["viewport"]
+- id: progressbar
+  hooks: ["progressbar", "progressbar.horizontal", "progressbar.vertical", "progressbar trough", "progressbar progress", "progressbar text"]
+- id: progressbar-trough
+  hooks: ["progressbar trough"]
+- id: progressbar-progress
+  hooks: ["progressbar progress", "progressbar progress.left", "progressbar progress.right", "progressbar progress.top", "progressbar progress.bottom"]
+- id: progressbar-text
+  hooks: ["progressbar text"]
+- id: levelbar
+  hooks: ["levelbar", "levelbar.horizontal", "levelbar.vertical", "levelbar.discrete", "levelbar.continuous", "levelbar trough", "levelbar block", "levelbar block.low", "levelbar block.full", "levelbar block.empty"]
+- id: levelbar-trough
+  hooks: ["levelbar trough"]
+- id: levelbar-block
+  hooks: ["levelbar block", "levelbar block.low", "levelbar block.high", "levelbar block.full", "levelbar block.empty"]
+- id: spinner
+  hooks: ["spinner", "spinner:checked"]
+- id: notebook
+  hooks: ["notebook", "notebook header", "notebook header.top", "notebook tabs", "notebook tab", "notebook tab:checked", "notebook stack"]
+- id: notebook-stack
+  hooks: ["notebook stack"]
+- id: notebook-header
+  hooks: ["notebook header", "notebook header.top", "notebook header.bottom", "notebook header.left", "notebook header.right"]
+- id: notebook-tabs
+  hooks: ["notebook tabs"]
+- id: notebook-tab
+  hooks: ["notebook tab", "notebook tab:checked", "notebook tab:first-child", "notebook tab:last-child"]
+- id: notebook-arrow
+  hooks: ["notebook header arrow", "notebook header button"]
+- id: stackswitcher
+  hooks: ["stack-switcher", "stack-switcher > button", "stack-switcher > button.text-button", "stack-switcher > button.image-button", "stack-switcher > button.needs-attention"]
+- id: stacksidebar
+  hooks: ["stacksidebar", "stacksidebar row", "stacksidebar list"]
+- id: stack
+  hooks: ["stack"]
+- id: paned
+  hooks: ["paned", "paned > separator", "paned.horizontal", "paned.vertical"]
+- id: paned-separator
+  hooks: ["paned > separator", "paned separator"]
+- id: separator
+  hooks: ["separator", "separator.horizontal", "separator.vertical", "separator.wide"]
+- id: separator-toolitem
+  hooks: ["toolbar separator"]
+- id: separator-menuitem
+  hooks: ["menu separator", "menu menuitem separator"]
+- id: frame
+  hooks: ["frame", "frame > border", "frame > label"]
+- id: frame-border
+  hooks: ["frame > border", "frame border"]
+- id: aspectframe
+  hooks: ["frame"]
+- id: expander
+  hooks: ["expander", "expander > title", "expander > title > arrow", "expander:checked"]
+- id: expander-title
+  hooks: ["expander > title"]
+- id: expander-arrow
+  hooks: ["expander > title > arrow", "expander arrow"]
+- id: headerbar
+  hooks: ["headerbar", "headerbar.default-decoration", "headerbar button.titlebutton", "headerbar separator.titlebutton"]
+- id: headerbar-titlebutton
+  hooks: ["button.titlebutton", "button.titlebutton.close", "button.titlebutton.maximize", "button.titlebutton.minimize", "button.titlebutton.icon", "button.titlebutton.appmenu"]
+- id: actionbar
+  hooks: ["actionbar", "actionbar > revealer > box"]
+- id: infobar
+  hooks: ["infobar", "infobar.info", "infobar.warning", "infobar.error", "infobar.question", "infobar.action"]
+- id: statusbar
+  hooks: ["statusbar", "statusbar frame", "statusbar label"]
+- id: toolbar
+  hooks: ["toolbar", "toolbar.horizontal", "toolbar.vertical", "toolbar.primary-toolbar", "toolbar.inline-toolbar"]
+- id: toolitem
+  hooks: ["toolitem", "toolbar toolitem"]
+- id: toolitemgroup
+  hooks: ["toolitemgroup", "toolitemgroup > header", "toolitemgroup arrow"]
+- id: toolitemgroup-arrow
+  hooks: ["toolitemgroup arrow"]
+- id: toolpalette
+  hooks: ["toolpalette"]
+- id: menubar
+  hooks: ["menubar", "menubar > menuitem", "menubar > menuitem:hover"]
+- id: menu
+  hooks: ["menu", "menu.context-menu", "menu arrow.top", "menu arrow.bottom"]
+- id: menu-arrow-top
+  hooks: ["menu arrow.top"]
+- id: menu-arrow-bottom
+  hooks: ["menu arrow.bottom"]
+- id: menuitem
+  hooks: ["menuitem", "menu menuitem", "menuitem:hover", "menuitem:disabled", "menuitem.button.flat", "menuitem arrow"]
+- id: menuitem-arrow
+  hooks: ["menuitem arrow"]
+- id: menuitem-accelerator
+  hooks: ["menuitem accelerator", "accelerator"]
+- id: checkmenuitem
+  hooks: ["menuitem", "menu menuitem check", "menu menuitem radio", "menuitem:checked"]
+- id: checkmenuitem-check
+  hooks: ["menu menuitem check", "check"]
+- id: checkmenuitem-radio
+  hooks: ["menu menuitem radio", "radio"]
+- id: modelbutton
+  hooks: ["modelbutton", "modelbutton.flat", "modelbutton arrow", "modelbutton check"]
+- id: modelbutton-indicator
+  hooks: ["modelbutton check"]
+- id: popover
+  hooks: ["popover", "popover.background", "popover.menu", "popover arrow"]
+- id: emojichooser
+  hooks: ["popover.emoji-picker", "popover.emoji-picker .emoji", "button.emoji-section"]
+- id: tooltip
+  hooks: ["tooltip", "tooltip.background"]
+- id: list
+  hooks: ["list", "list.boxed-list", "list row"]
+- id: row
+  hooks: ["row", "row:selected", "row:hover", "list row", "row.activatable"]
+- id: sidebarrow
+  hooks: ["sidebar row", "placessidebar row", "stacksidebar row"]
+- id: placessidebar
+  hooks: ["placessidebar", "placessidebar row", "placessidebar revealer"]
+- id: placesview
+  hooks: ["placesview"]
+- id: flowbox
+  hooks: ["flowbox", "flowbox flowboxchild", "flowbox rubberband"]
+- id: flowbox-rubberband
+  hooks: ["flowbox rubberband", "rubberband"]
+- id: flowboxchild
+  hooks: ["flowboxchild", "flowboxchild:selected"]
+- id: treeview
+  hooks: ["treeview", "treeview.view", "treeview.view:selected", "treeview header", "treeview.view header button"]
+- id: treeview-header
+  hooks: ["treeview header"]
+- id: treeview-rubberband
+  hooks: ["treeview rubberband", "rubberband"]
+- id: iconview
+  hooks: ["iconview", "iconview:selected", "iconview rubberband"]
+- id: iconview-rubberband
+  hooks: ["iconview rubberband", "rubberband"]
+- id: calendar
+  hooks: ["calendar", "calendar.header", "calendar.button", "calendar.highlight", "calendar.view", "calendar.day-number", "calendar.day-name", "calendar.week-number"]
+- id: calendar-header
+  hooks: ["calendar.header"]
+- id: calendar-button
+  hooks: ["calendar.button"]
+- id: calendar-highlight
+  hooks: ["calendar.highlight"]
+- id: calendar-view
+  hooks: ["calendar.view"]
+- id: calendar-day-number
+  hooks: ["calendar.day-number"]
+- id: calendar-day-name
+  hooks: ["calendar.day-name"]
+- id: calendar-week-number
+  hooks: ["calendar.week-number"]
+- id: colorchooser
+  hooks: ["colorchooser", "colorchooser colorswatch"]
+- id: colorswatch
+  hooks: ["colorswatch", "colorswatch.light", "colorswatch.dark", "colorswatch.activatable"]
+- id: fontchooser
+  hooks: ["fontchooser"]
+- id: filechooser
+  hooks: ["filechooser", "filechooser .path-bar", "filechooser .path-bar.linked > button", "filechooser .search-bar"]
+- id: filechooserbutton
+  hooks: ["filechooserbutton", "filechooserbutton:drop(active)"]
+- id: appchooser
+  hooks: ["appchooser"]
+- id: printdialog
+  hooks: ["printdialog", "printdialog paper"]
+- id: printdialog-paper
+  hooks: ["printdialog paper"]
+- id: dialog
+  hooks: ["dialog", "dialog.background", "dialog actionbar"]
+- id: messagedialog
+  hooks: ["messagedialog", "messagedialog label.title"]
+- id: aboutdialog
+  hooks: ["dialog", "dialog.about"]
+- id: window
+  hooks: ["window", "window.csd", "window.solid-csd", "window.maximized", "window.fullscreen", "window.tiled", "window.devel"]
+- id: window-decoration
+  hooks: ["decoration", ".csd decoration", ".fullscreen decoration"]
+- id: assistant
+  hooks: ["assistant", "assistant .sidebar"]
+- id: shortcut
+  hooks: ["shortcut", "shortcut .keycap"]
+- id: shortcut-subtitle
+  hooks: [".dim-label"]
+- id: cellview
+  hooks: ["cellview"]
+- id: revealer
+  hooks: ["revealer"]
+- id: box
+  hooks: ["box", "box.horizontal", "box.vertical"]
+- id: buttonbox
+  hooks: ["buttonbox"]
+- id: grid
+  hooks: ["grid"]
+- id: overlay
+  hooks: ["overlay"]
+- id: label
+  hooks: ["label", "label.dim-label", "label.title", "label.heading", "label.caption", "label:link", "label selection"]
+- id: label-link
+  hooks: ["label link", "link", "label:link"]
+- id: textview
+  hooks: ["textview", "textview text", "textview border", "textview selection"]
+- id: textview-text
+  hooks: ["textview text"]
+- id: textview-border
+  hooks: ["textview border"]
+- id: image
+  hooks: ["image", "image.lowres-icon", "image.icon-dropshadow"]
+- id: acceleditor
+  hooks: ["acceleditor"]
+- id: selection
+  hooks: ["selection", "label selection", "entry selection", "textview selection"]
+- id: rubberband
+  hooks: ["rubberband"]
+- id: cursor-handle
+  hooks: ["cursor-handle"]
+- id: accelerator
+  hooks: ["accelerator", "menuitem accelerator"]
+- id: volumebutton
+  hooks: ["button", "scale-popup"]
+- id: colorbutton
+  hooks: ["button.color"]
+- id: colorbutton-swatch
+  hooks: ["button.color colorswatch", "colorswatch:only-child"]
+- id: popovermenu
+  hooks: ["popover.menu"]
+- id: popovermenu-stack
+  hooks: ["popover.menu stack"]
+- id: shortcutswindow
+  hooks: ["window"]
+- id: shortcutswindow-search
+  hooks: ["button.image-button"]
+- id: shortcutswindow-title
+  hooks: [".title"]
+- id: shortcutswindow-dim-label
+  hooks: [".dim-label"]
+- id: shortcutssection
+  hooks: ["box"]
+- id: shortcutssection-circular
+  hooks: [".circular"]
+- id: shortcutsgroup
+  hooks: ["box"]
+- id: theme-colors
+  hooks: []
